@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Silex.Core/Silex.Core.csproj" />
+  <Project Path="Silex.UI/Silex.UI.csproj" />
+</Solution>
