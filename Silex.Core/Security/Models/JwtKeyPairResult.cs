@@ -1,4 +1,4 @@
-﻿namespace Silex.Core.Models;
+﻿namespace Silex.Core.Security.Models;
 
 public record JwtKeyPairResult(
     string PrivateKeyPem,

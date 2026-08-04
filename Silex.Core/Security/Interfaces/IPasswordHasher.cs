@@ -1,6 +1,6 @@
-﻿using Silex.Core.Models;
+﻿using Silex.Core.Security.Models;
 
-namespace Silex.Core.Interfaces;
+namespace Silex.Core.Security.Interfaces;
 
 public interface IPasswordHasher
 {

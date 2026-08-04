@@ -1,10 +1,9 @@
-﻿using System;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
-using Silex.Core.Interfaces;
-using Silex.Core.Models;
+using Silex.Core.Security.Interfaces;
+using Silex.Core.Security.Models;
 
-namespace Silex.Core.Services;
+namespace Silex.Core.Security.Services;
 
 public class LegacySha256Hasher : IPasswordHasher
 {
@@ -16,16 +15,12 @@ public class LegacySha256Hasher : IPasswordHasher
         ArgumentException.ThrowIfNullOrEmpty(password);
 
         byte[] salt = RandomNumberGenerator.GetBytes(16);
-        byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
-        byte[] combinedBytes = [.. salt, .. passwordBytes];
-
-        byte[] hashBytes = SHA256.HashData(combinedBytes);
+        byte[] hashBytes = SHA256.HashData([.. salt, .. Encoding.UTF8.GetBytes(password)]);
 
         return new PasswordHashResult(
             Hash: Convert.ToBase64String(hashBytes),
             Salt: Convert.ToBase64String(salt),
             Algorithm: AlgorithmName,
-            SaltEmbeddedInHash: false
-        );
+            SaltEmbeddedInHash: false);
     }
 }

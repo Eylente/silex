@@ -1,11 +1,10 @@
-﻿using System;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Silex.Core.Models;
-using Silex.Core.Interfaces;
+using Silex.Core.Security.Interfaces;
+using Silex.Core.Security.Models;
 
-namespace Silex.Core.Services;
+namespace Silex.Core.Security.Services;
 
 public class JwtGenerator : IJwtGenerator
 {

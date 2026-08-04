@@ -1,9 +1,7 @@
-﻿using System;
-using BCrypt.Net;
-using Silex.Core.Interfaces;
-using Silex.Core.Models;
+﻿using Silex.Core.Security.Interfaces;
+using Silex.Core.Security.Models;
 
-namespace Silex.Core.Services;
+namespace Silex.Core.Security.Services;
 
 public class BCryptHasher : IPasswordHasher
 {
