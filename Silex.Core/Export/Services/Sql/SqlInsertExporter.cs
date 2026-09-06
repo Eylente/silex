@@ -13,12 +13,11 @@ public class SqlInsertExporter(ISqlDialect dialect)
 
         foreach (var tableResult in results)
         {
+            var schema = schemaByName[tableResult.TableName]; // ← была не объявлена
             var successfulRows = tableResult.Rows.Where(r => r.Status == RowGenerationStatus.Success).ToList();
             if (successfulRows.Count == 0) continue;
 
-            // Порядок колонок — из TableSchema, а не из ключей словаря Values:
-            // порядок в Dictionary не гарантирован контрактом, схема — источник истины.
-            var columnNames = schemaByName[tableResult.TableName].Columns.Select(c => c.Name).ToList();
+            var columnNames = TableExportPlanner.GetExportColumnNames(schema);
             string columnList = string.Join(", ", columnNames.Select(dialect.QuoteIdentifier));
             string quotedTable = dialect.QuoteIdentifier(tableResult.TableName);
 
@@ -28,7 +27,8 @@ public class SqlInsertExporter(ISqlDialect dialect)
 
                 var valueRows = batch.Select(row =>
                 {
-                    var values = columnNames.Select(col => dialect.FormatLiteral(row.Values![col]));
+                    var exportValues = ExportValueResolver.ResolveExportValues(row, schema);
+                    var values = columnNames.Select(col => dialect.FormatLiteral(exportValues[col]));
                     return $"({string.Join(", ", values)})";
                 });
 

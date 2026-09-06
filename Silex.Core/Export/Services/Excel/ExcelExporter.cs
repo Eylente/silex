@@ -12,11 +12,10 @@ public class ExcelExporter
 
         foreach (var tableResult in results)
         {
+            var schema = schemaByName[tableResult.TableName]; // ← была не объявлена
             var successfulRows = tableResult.Rows.Where(r => r.Status == RowGenerationStatus.Success).ToList();
-            var columnNames = schemaByName[tableResult.TableName].Columns.Select(c => c.Name).ToList();
+            var columnNames = TableExportPlanner.GetExportColumnNames(schema);
 
-            // Excel-лист не может называться так же, как таблица, если имя длиннее 31 символа
-            // или содержит запрещённые символы ([]:*?/\) — санитизация обязательна.
             var sheet = workbook.Worksheets.Add(SanitizeSheetName(tableResult.TableName));
 
             for (int col = 0; col < columnNames.Count; col++)
@@ -28,9 +27,11 @@ public class ExcelExporter
             for (int rowIndex = 0; rowIndex < successfulRows.Count; rowIndex++)
             {
                 var row = successfulRows[rowIndex];
+                var exportValues = ExportValueResolver.ResolveExportValues(row, schema);
+
                 for (int col = 0; col < columnNames.Count; col++)
                 {
-                    object? value = row.Values![columnNames[col]];
+                    object? value = exportValues[columnNames[col]]; // ← индексатор по имени колонки, не по int
                     SetCellValue(sheet.Cell(rowIndex + 2, col + 1), value);
                 }
             }

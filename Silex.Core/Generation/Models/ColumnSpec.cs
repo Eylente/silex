@@ -6,5 +6,6 @@ public record ColumnSpec(
     IReadOnlyDictionary<string, object>? FieldOptions,
     FieldGenerationOptions GenerationOptions,
     bool IsPrimaryKey = false,
-    ForeignKeyRef? ForeignKey = null
+    ForeignKeyRef? ForeignKey = null,
+    PasswordHashingOptions? Hashing = null
 );

@@ -1,4 +1,7 @@
 ﻿using Silex.Core.Generation.Models;
+using Silex.Core.Security.Interfaces;
+using Silex.Core.Security.Models;
+using Silex.Core.Security.Services;
 
 namespace Silex.Core.Generation.Services;
 
@@ -32,6 +35,21 @@ public class SchemaValidator(FieldTypeRegistry registry)
                     column.Name,
                     $"Поле '{column.Name}' помечено как уникальное, но пространство значений " +
                     $"({size}) меньше количества строк ({table.RowCount})."));
+            }
+            
+            if (column.Hashing is { } hashing)
+            {
+                bool wantsRawFields = hashing.HasherSettings.OutputFormat == PasswordOutputFormat.RawFields;
+                var hasher = PasswordHasherFactory.Create(hashing.Algorithm, hashing.HasherSettings);
+
+                if (wantsRawFields && hasher is not IConfigurableOutputHasher)
+                {
+                    errors.Add(new SchemaValidationError(
+                        column.Name,
+                        $"Поле '{column.Name}': выбран формат RawFields, но алгоритм '{hasher.AlgorithmName}' " +
+                        $"всегда самодостаточен (PHC/BCrypt-подобный) — раздельные hash/salt/params для него не поддерживаются. " +
+                        $"Либо смените формат на PHC, либо выберите Argon2id/PBKDF2/Scrypt."));
+                }
             }
             
             seenColumnNames.Add(column.Name);
