@@ -31,7 +31,7 @@ public class ExcelExporter
 
                 for (int col = 0; col < columnNames.Count; col++)
                 {
-                    object? value = exportValues[columnNames[col]]; // ← индексатор по имени колонки, не по int
+                    object? value = exportValues[columnNames[col]];
                     SetCellValue(sheet.Cell(rowIndex + 2, col + 1), value);
                 }
             }
